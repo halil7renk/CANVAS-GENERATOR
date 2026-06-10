@@ -1,0 +1,211 @@
+<!doctype html>
+<html class="dark" lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sonic Flow | Editor Workspace</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="top-nav">
+      <div class="project-title">
+        <span class="brand-name">Sonic Flow</span>
+        <span class="divider"></span>
+        <div>
+          <strong>Midnight Dream - Single</strong>
+          <small data-i18n="tagline">Spotify icin 9:16 kisa loop hazirla.</small>
+        </div>
+      </div>
+
+      <nav class="top-tools" aria-label="Ust araclar">
+        <button class="icon-button" type="button" title="Undo">undo</button>
+        <button class="icon-button" type="button" title="Redo">redo</button>
+        <label class="language-chip" for="languageSelect">
+          <span data-i18n="languageLabel">Dil</span>
+          <select id="languageSelect">
+            <option value="tr">Turkce</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <button id="exportButton" class="action-button" type="button" data-i18n="exportButton">Video olustur</button>
+        <button class="icon-button" type="button" title="Notifications">notifications</button>
+        <span class="avatar" aria-hidden="true"></span>
+      </nav>
+    </header>
+
+    <main class="editor-shell">
+      <aside class="side-nav" aria-label="Sol araclar">
+        <div class="project-card">
+          <div class="project-icon">music</div>
+          <div>
+            <h2>Midnight Dream</h2>
+            <p>9:16 Vertical</p>
+          </div>
+        </div>
+
+        <nav class="tool-tabs" aria-label="Editor bolumleri">
+          <button class="tool-tab active" type="button"><span>upload_file</span>Upload</button>
+          <button class="tool-tab" type="button"><span>auto_awesome</span>AI Prompts</button>
+          <button class="tool-tab" type="button"><span>auto_fix_high</span>Effects</button>
+          <button class="tool-tab" type="button"><span>layers</span>Overlays</button>
+        </nav>
+
+        <div class="side-content">
+          <label class="upload-box">
+            <input id="mediaInput" type="file" accept="image/*,video/*" />
+            <span data-i18n="uploadTitle">Kapak, fotograf veya video yukle</span>
+            <small data-i18n="uploadHint">JPG, PNG, WebP, MP4 ya da WebM</small>
+          </label>
+
+          <div class="ai-box glass-panel">
+            <div class="field">
+              <label for="promptInput" data-i18n="promptLabel">AI prompt</label>
+              <textarea id="promptInput" rows="4" data-i18n-placeholder="promptPlaceholder" placeholder="gece arabasi, neon yesil, hizli ve karanlik"></textarea>
+            </div>
+            <div class="button-row">
+              <button id="generateButton" class="action-button" type="button" data-i18n="generateButton">AI canvas uret</button>
+              <button id="clearMediaButton" type="button" data-i18n="clearMediaButton">Medya olmadan</button>
+            </div>
+            <small id="aiStatus" class="ai-status" data-i18n="aiStatusReady">AI uretici aktif</small>
+          </div>
+        </div>
+
+        <div class="side-footer">
+          <button class="plain-tool" type="button"><span>settings</span>Settings</button>
+          <button class="plain-tool" type="button"><span>help</span>Help</button>
+        </div>
+      </aside>
+
+      <section class="workspace" aria-label="Canvas calisma alani">
+        <div class="grid-overlay" aria-hidden="true"></div>
+        <div class="canvas-card">
+          <canvas id="canvas" width="720" height="1280"></canvas>
+          <div class="hover-frame" aria-hidden="true"></div>
+          <div class="canvas-actions">
+            <button class="floating-button" type="button" title="Zoom">zoom_in</button>
+          </div>
+        </div>
+
+        <div class="playback glass-panel">
+          <span id="statusText">Canli onizleme</span>
+          <div class="transport">
+            <button class="transport-button" type="button">skip_previous</button>
+            <button id="playButton" class="play-button" type="button" title="Oynat veya duraklat" data-i18n="pauseButton">Duraklat</button>
+            <button class="transport-button" type="button">skip_next</button>
+          </div>
+          <div class="loop-badge">
+            <span>loop</span>
+            <strong>Infinite Loop</strong>
+          </div>
+        </div>
+      </section>
+
+      <aside class="inspector" aria-label="Sag ozellikler paneli">
+        <section class="inspector-section">
+          <div class="section-title">
+            <h3>Transform</h3>
+            <span>expand_more</span>
+          </div>
+          <div class="transform-grid">
+            <div class="mini-field">
+              <label>Scale</label>
+              <div>100% <span>link</span></div>
+            </div>
+            <div class="mini-field">
+              <label>Rotation</label>
+              <div>0 deg</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="inspector-section">
+          <div class="section-title">
+            <h3>Project</h3>
+          </div>
+          <div class="field">
+            <label for="artistInput" data-i18n="artistLabel">Sanatci</label>
+            <input id="artistInput" type="text" value="Artist Name" maxlength="38" />
+          </div>
+          <div class="field">
+            <label for="trackInput" data-i18n="trackLabel">Parca</label>
+            <input id="trackInput" type="text" value="Track Title" maxlength="42" />
+          </div>
+        </section>
+
+        <section class="inspector-section">
+          <div class="section-title">
+            <h3>Effects</h3>
+          </div>
+          <div class="field">
+            <label for="templateSelect" data-i18n="motionLabel">Hareket</label>
+            <select id="templateSelect">
+              <option value="drift" data-i18n="motionDrift">Yavas Kayma</option>
+              <option value="pulse" data-i18n="motionPulse">Nabiz</option>
+              <option value="zoom" data-i18n="motionZoom">Sinema Zoom</option>
+              <option value="wave" data-i18n="motionWave">Dalga</option>
+              <option value="orbit" data-i18n="motionOrbit">Orbit</option>
+              <option value="parallax" data-i18n="motionParallax">Paralaks</option>
+              <option value="glitch" data-i18n="motionGlitch">Glitch</option>
+              <option value="tunnel" data-i18n="motionTunnel">Tunel</option>
+              <option value="vinyl" data-i18n="motionVinyl">Plak Donusu</option>
+              <option value="strobe" data-i18n="motionStrobe">Strobe</option>
+            </select>
+          </div>
+          <div class="field colors">
+            <label data-i18n="colorsLabel">Renkler</label>
+            <input id="colorA" type="color" value="#1db954" aria-label="Birinci renk" />
+            <input id="colorB" type="color" value="#ff7a59" aria-label="Ikinci renk" />
+            <input id="colorC" type="color" value="#101820" aria-label="Ucuncu renk" />
+          </div>
+        </section>
+
+        <section class="inspector-section">
+          <div class="section-title">
+            <h3 data-i18n="tipsTitle">Hizli kontrol</h3>
+          </div>
+          <div class="slider-stack">
+            <div class="field split">
+              <label for="durationRange"><span data-i18n="durationLabel">Sure</span> <strong id="durationValue">6 sn</strong></label>
+              <input id="durationRange" type="range" min="3" max="8" step="0.5" value="6" />
+            </div>
+            <div class="field split">
+              <label for="grainRange"><span data-i18n="grainLabel">Doku</span> <strong id="grainValue">18%</strong></label>
+              <input id="grainRange" type="range" min="0" max="40" value="18" />
+            </div>
+          </div>
+          <div class="toggle-row">
+            <label><input id="textToggle" type="checkbox" checked /> <span data-i18n="showText">Yazilari goster</span></label>
+            <label><input id="badgeToggle" type="checkbox" checked /> <span data-i18n="showBadge">Mini etiket</span></label>
+          </div>
+        </section>
+
+        <section class="inspector-section loop-settings">
+          <div class="section-title">
+            <h3 data-i18n="loopLabel">Loop uyumu</h3>
+          </div>
+          <div class="meter">
+            <div><i id="loopMeter"></i></div>
+          </div>
+          <div class="timeline">
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <p class="spec" data-i18n="specText">720 x 1280 px, 9:16, 3-8 saniye. Tarayici WebM video uretir.</p>
+        </section>
+
+        <section class="inspector-section export-panel">
+          <h3 data-i18n="exportTitle">Disa aktar</h3>
+          <a id="downloadLink" class="download hidden" download="spotify-canvas.webm" data-i18n="downloadButton">Videoyu indir</a>
+          <ul class="tips">
+            <li data-i18n="tipOne">Metni az tut; Canvas sessiz oynar.</li>
+            <li data-i18n="tipTwo">Ilk ve son kare benzer olursa loop daha temiz akar.</li>
+            <li data-i18n="tipThree">Spotify yukleme ekraninda gerekirse MP4'e donustur.</li>
+          </ul>
+        </section>
+      </aside>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
