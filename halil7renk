@@ -1,0 +1,1595 @@
+<!doctype html>
+<html class="dark" lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sonic Flow | Editor Workspace</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="top-nav">
+      <div class="project-title">
+        <span class="brand-name">Sonic Flow</span>
+        <span class="divider"></span>
+        <div>
+          <strong>Midnight Dream - Single</strong>
+          <small data-i18n="tagline">Spotify icin 9:16 kisa loop hazirla.</small>
+        </div>
+      </div>
+
+      <nav class="top-tools" aria-label="Ust araclar">
+        <button class="icon-button" type="button" title="Undo">undo</button>
+        <button class="icon-button" type="button" title="Redo">redo</button>
+        <label class="language-chip" for="languageSelect">
+          <span data-i18n="languageLabel">Dil</span>
+          <select id="languageSelect">
+            <option value="tr">Turkce</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <button id="exportButton" class="action-button" type="button" data-i18n="exportButton">Video olustur</button>
+        <button class="icon-button" type="button" title="Notifications">notifications</button>
+        <span class="avatar" aria-hidden="true"></span>
+      </nav>
+    </header>
+
+    <main class="editor-shell">
+      <aside class="side-nav" aria-label="Sol araclar">
+        <div class="project-card">
+          <div class="project-icon">music</div>
+          <div>
+            <h2>Midnight Dream</h2>
+            <p>9:16 Vertical</p>
+          </div>
+        </div>
+
+        <nav class="tool-tabs" aria-label="Editor bolumleri">
+          <button class="tool-tab active" type="button"><span>upload_file</span>Upload</button>
+          <button class="tool-tab" type="button"><span>auto_awesome</span>AI Prompts</button>
+          <button class="tool-tab" type="button"><span>auto_fix_high</span>Effects</button>
+          <button class="tool-tab" type="button"><span>layers</span>Overlays</button>
+        </nav>
+
+        <div class="side-content">
+          <label class="upload-box">
+            <input id="mediaInput" type="file" accept="image/*,video/*" />
+            <span data-i18n="uploadTitle">Kapak, fotograf veya video yukle</span>
+            <small data-i18n="uploadHint">JPG, PNG, WebP, MP4 ya da WebM</small>
+          </label>
+
+          <div class="ai-box glass-panel">
+            <div class="field">
+              <label for="promptInput" data-i18n="promptLabel">AI prompt</label>
+              <textarea id="promptInput" rows="4" data-i18n-placeholder="promptPlaceholder" placeholder="gece arabasi, neon yesil, hizli ve karanlik"></textarea>
+            </div>
+            <div class="button-row">
+              <button id="generateButton" class="action-button" type="button" data-i18n="generateButton">AI canvas uret</button>
+              <button id="clearMediaButton" type="button" data-i18n="clearMediaButton">Medya olmadan</button>
+            </div>
+            <small id="aiStatus" class="ai-status" data-i18n="aiStatusReady">AI uretici aktif</small>
+          </div>
+        </div>
+
+        <div class="side-footer">
+          <button class="plain-tool" type="button"><span>settings</span>Settings</button>
+          <button class="plain-tool" type="button"><span>help</span>Help</button>
+        </div>
+      </aside>
+
+      <section class="workspace" aria-label="Canvas calisma alani">
+        <div class="grid-overlay" aria-hidden="true"></div>
+        <div class="canvas-card">
+          <canvas id="canvas" width="720" height="1280"></canvas>
+          <div class="hover-frame" aria-hidden="true"></div>
+          <div class="canvas-actions">
+            <button class="floating-button" type="button" title="Zoom">zoom_in</button>
+          </div>
+        </div>
+
+        <div class="playback glass-panel">
+          <span id="statusText">Canli onizleme</span>
+          <div class="transport">
+            <button class="transport-button" type="button">skip_previous</button>
+            <button id="playButton" class="play-button" type="button" title="Oynat veya duraklat" data-i18n="pauseButton">Duraklat</button>
+            <button class="transport-button" type="button">skip_next</button>
+          </div>
+          <div class="loop-badge">
+            <span>loop</span>
+            <strong>Infinite Loop</strong>
+          </div>
+        </div>
+      </section>
+
+      <aside class="inspector" aria-label="Sag ozellikler paneli">
+        <section class="inspector-section">
+          <div class="section-title">
+            <h3>Transform</h3>
+            <span>expand_more</span>
+          </div>
+          <div class="transform-grid">
+            <div class="mini-field">
+              <label>Scale</label>
+              <div>100% <span>link</span></div>
+            </div>
+            <div class="mini-field">
+              <label>Rotation</label>
+              <div>0 deg</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="inspector-section">
+          <div class="section-title">
+            <h3>Project</h3>
+          </div>
+          <div class="field">
+            <label for="artistInput" data-i18n="artistLabel">Sanatci</label>
+            <input id="artistInput" type="text" value="Artist Name" maxlength="38" />
+          </div>
+          <div class="field">
+            <label for="trackInput" data-i18n="trackLabel">Parca</label>
+            <input id="trackInput" type="text" value="Track Title" maxlength="42" />
+          </div>
+        </section>
+
+        <section class="inspector-section">
+          <div class="section-title">
+            <h3>Effects</h3>
+          </div>
+          <div class="field">
+            <label for="templateSelect" data-i18n="motionLabel">Hareket</label>
+            <select id="templateSelect">
+              <option value="drift" data-i18n="motionDrift">Yavas Kayma</option>
+              <option value="pulse" data-i18n="motionPulse">Nabiz</option>
+              <option value="zoom" data-i18n="motionZoom">Sinema Zoom</option>
+              <option value="wave" data-i18n="motionWave">Dalga</option>
+              <option value="orbit" data-i18n="motionOrbit">Orbit</option>
+              <option value="parallax" data-i18n="motionParallax">Paralaks</option>
+              <option value="glitch" data-i18n="motionGlitch">Glitch</option>
+              <option value="tunnel" data-i18n="motionTunnel">Tunel</option>
+              <option value="vinyl" data-i18n="motionVinyl">Plak Donusu</option>
+              <option value="strobe" data-i18n="motionStrobe">Strobe</option>
+            </select>
+          </div>
+          <div class="field colors">
+            <label data-i18n="colorsLabel">Renkler</label>
+            <input id="colorA" type="color" value="#1db954" aria-label="Birinci renk" />
+            <input id="colorB" type="color" value="#ff7a59" aria-label="Ikinci renk" />
+            <input id="colorC" type="color" value="#101820" aria-label="Ucuncu renk" />
+          </div>
+        </section>
+
+        <section class="inspector-section">
+          <div class="section-title">
+            <h3 data-i18n="tipsTitle">Hizli kontrol</h3>
+          </div>
+          <div class="slider-stack">
+            <div class="field split">
+              <label for="durationRange"><span data-i18n="durationLabel">Sure</span> <strong id="durationValue">6 sn</strong></label>
+              <input id="durationRange" type="range" min="3" max="8" step="0.5" value="6" />
+            </div>
+            <div class="field split">
+              <label for="grainRange"><span data-i18n="grainLabel">Doku</span> <strong id="grainValue">18%</strong></label>
+              <input id="grainRange" type="range" min="0" max="40" value="18" />
+            </div>
+          </div>
+          <div class="toggle-row">
+            <label><input id="textToggle" type="checkbox" checked /> <span data-i18n="showText">Yazilari goster</span></label>
+            <label><input id="badgeToggle" type="checkbox" checked /> <span data-i18n="showBadge">Mini etiket</span></label>
+          </div>
+        </section>
+
+        <section class="inspector-section loop-settings">
+          <div class="section-title">
+            <h3 data-i18n="loopLabel">Loop uyumu</h3>
+          </div>
+          <div class="meter">
+            <div><i id="loopMeter"></i></div>
+          </div>
+          <div class="timeline">
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <p class="spec" data-i18n="specText">720 x 1280 px, 9:16, 3-8 saniye. Tarayici WebM video uretir.</p>
+        </section>
+
+        <section class="inspector-section export-panel">
+          <h3 data-i18n="exportTitle">Disa aktar</h3>
+          <a id="downloadLink" class="download hidden" download="spotify-canvas.webm" data-i18n="downloadButton">Videoyu indir</a>
+          <ul class="tips">
+            <li data-i18n="tipOne">Metni az tut; Canvas sessiz oynar.</li>
+            <li data-i18n="tipTwo">Ilk ve son kare benzer olursa loop daha temiz akar.</li>
+            <li data-i18n="tipThree">Spotify yukleme ekraninda gerekirse MP4'e donustur.</li>
+          </ul>
+        </section>
+      </aside>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
+
+# Spotify Canvas Generator
+
+Tarayicida calisan basit bir Spotify Canvas hazirlama araci.
+
+## Ozellikler
+
+- 720 x 1280 px, 9:16 dikey tuval
+- 3-8 saniye arasi loop suresi
+- Fotograf veya video yukleme
+- Turkce ve Ingilizce arayuz
+- On hareket sablonu
+- Prompt ile medya yuklemeden yerel AI-style canvas uretimi
+- Renk, doku, metin ve etiket ayarlari
+- WebM video olarak disa aktarma
+
+## Kullanma
+
+`index.html` dosyasini tarayicida acin. Gorsel veya video yukleyebilir ya da AI prompt alanina bir ruh hali yazip **AI canvas uret** dugmesine basabilirsiniz. Sonra hareket, sure, renk ve metin ayarlarini duzenleyip **Video olustur** dugmesine basin.
+
+Not: Spotify yukleme akisi MP4 isterse, uretilen WebM dosyasini bir video donusturucuyle MP4'e cevirebilirsiniz.
+
+:root {
+  color-scheme: dark;
+  --background: #131313;
+  --surface-lowest: #0e0e0e;
+  --surface-low: #1c1b1b;
+  --surface: #201f1f;
+  --surface-high: #2a2a2a;
+  --surface-highest: #353534;
+  --on-surface: #e5e2e1;
+  --on-variant: #bccbb9;
+  --outline: rgba(255, 255, 255, 0.06);
+  --outline-strong: rgba(255, 255, 255, 0.12);
+  --primary: #53e076;
+  --primary-container: #1db954;
+  --secondary-container: #6e208c;
+  --secondary-text: #e498ff;
+  --focus: #8fd8ff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--background);
+  color: var(--on-surface);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body {
+  height: 100vh;
+  overflow: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.top-nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0 40px;
+  border-bottom: 1px solid var(--outline);
+  background: rgba(19, 19, 19, 0.82);
+  backdrop-filter: blur(18px);
+}
+
+.project-title {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-width: 0;
+}
+
+.brand-name {
+  color: var(--primary);
+  font-family: "Hanken Grotesk", Inter, sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.divider {
+  width: 1px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.project-title strong {
+  display: block;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.project-title small {
+  display: block;
+  margin-top: 5px;
+  color: var(--on-variant);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.top-tools {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.icon-button,
+.transport-button,
+.floating-button {
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--on-variant);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  min-width: 34px;
+  min-height: 34px;
+}
+
+.icon-button:hover,
+.transport-button:hover,
+.floating-button:hover {
+  color: var(--primary);
+}
+
+.action-button,
+.download {
+  display: inline-grid;
+  place-items: center;
+  min-height: 40px;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 22px;
+  background: linear-gradient(135deg, var(--primary-container), var(--primary));
+  color: #003914;
+  cursor: pointer;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 0 18px rgba(29, 185, 84, 0.22);
+}
+
+.action-button:hover,
+.download:hover {
+  filter: brightness(1.08);
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--outline-strong);
+  background:
+    linear-gradient(135deg, rgba(83, 224, 118, 0.85), rgba(228, 152, 255, 0.82)),
+    var(--surface-high);
+}
+
+.language-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--on-variant);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.language-chip select {
+  min-height: 32px;
+  border: 1px solid var(--outline);
+  border-radius: 999px;
+  background: var(--surface-high);
+  color: var(--on-surface);
+  padding: 0 10px;
+}
+
+.editor-shell {
+  height: 100vh;
+  padding-top: 64px;
+  overflow: hidden;
+}
+
+.side-nav,
+.inspector {
+  position: fixed;
+  top: 64px;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  border-color: var(--outline);
+  background: rgba(28, 27, 27, 0.78);
+  backdrop-filter: blur(14px);
+}
+
+.side-nav {
+  left: 0;
+  width: 280px;
+  padding: 8px;
+  border-right: 1px solid var(--outline);
+}
+
+.inspector {
+  right: 0;
+  width: 320px;
+  gap: 28px;
+  padding: 24px;
+  border-left: 1px solid var(--outline);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.inspector::-webkit-scrollbar {
+  display: none;
+}
+
+.project-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--outline);
+}
+
+.project-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--secondary-container);
+  color: var(--secondary-text);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.project-card h2,
+.project-card p,
+.section-title h3,
+.export-panel h3 {
+  margin: 0;
+}
+
+.project-card h2 {
+  font-size: 16px;
+}
+
+.project-card p {
+  margin-top: 3px;
+  color: var(--on-variant);
+  font-size: 11px;
+}
+
+.tool-tabs {
+  display: grid;
+  gap: 8px;
+}
+
+.tool-tab,
+.plain-tool {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--on-variant);
+  cursor: pointer;
+  padding: 12px 16px;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: left;
+}
+
+.tool-tab.active {
+  background: #fff;
+  color: var(--background);
+}
+
+.tool-tab:not(.active):hover,
+.plain-tool:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--on-surface);
+}
+
+.tool-tab span,
+.plain-tool span {
+  width: 18px;
+  font-size: 11px;
+}
+
+.side-content {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+  padding: 0 8px;
+  overflow: auto;
+}
+
+.side-footer {
+  display: grid;
+  gap: 2px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--outline);
+}
+
+.glass-panel,
+.upload-box,
+.inspector-section {
+  border: 1px solid var(--outline);
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(12px);
+}
+
+.upload-box {
+  display: grid;
+  gap: 7px;
+  border-radius: 12px;
+  padding: 16px;
+  cursor: pointer;
+}
+
+.upload-box:hover {
+  border-color: rgba(83, 224, 118, 0.5);
+}
+
+.upload-box input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.upload-box span {
+  font-weight: 800;
+}
+
+.upload-box small,
+.ai-status,
+.spec,
+.tips,
+li {
+  color: var(--on-variant);
+}
+
+.ai-box {
+  display: grid;
+  gap: 12px;
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.field label,
+.mini-field label,
+.meter span {
+  color: var(--on-variant);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.field input[type="text"],
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid var(--outline);
+  border-radius: 6px;
+  background: var(--surface-highest);
+  color: var(--on-surface);
+  padding: 0 12px;
+}
+
+.field textarea {
+  min-height: 96px;
+  padding: 10px 12px;
+  resize: vertical;
+  line-height: 1.35;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus,
+button:focus,
+a:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.button-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.button-row button:not(.action-button) {
+  min-height: 40px;
+  border: 1px solid var(--outline-strong);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--on-surface);
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.ai-status {
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.workspace {
+  position: fixed;
+  inset: 64px 320px 0 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 32px;
+  overflow: hidden;
+  background: var(--background);
+}
+
+.grid-overlay {
+  position: absolute;
+  inset: 0;
+  opacity: 0.035;
+  pointer-events: none;
+  background-image: radial-gradient(#fff 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.canvas-card {
+  position: relative;
+  height: min(78vh, 819px);
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border: 1px solid var(--outline-strong);
+  border-radius: 16px;
+  background: #000;
+  box-shadow: 0 0 42px rgba(29, 185, 84, 0.16), 0 28px 72px rgba(0, 0, 0, 0.46);
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hover-frame {
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgba(83, 224, 118, 0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.canvas-card:hover .hover-frame {
+  opacity: 1;
+}
+
+.canvas-actions {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+}
+
+.floating-button {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--outline);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  backdrop-filter: blur(12px);
+}
+
+.playback {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  border-radius: 999px;
+  padding: 12px 24px;
+}
+
+.playback > span {
+  color: var(--on-variant);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.play-button {
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  min-height: 42px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #000;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 0 13px;
+}
+
+.loop-badge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--primary);
+  font-size: 12px;
+}
+
+.inspector-section {
+  display: grid;
+  gap: 14px;
+  border-width: 0 0 1px 0;
+  background: transparent;
+  padding-bottom: 24px;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.section-title h3,
+.export-panel h3 {
+  font-size: 16px;
+}
+
+.section-title span {
+  color: var(--on-variant);
+  font-size: 12px;
+}
+
+.transform-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.mini-field {
+  display: grid;
+  gap: 5px;
+}
+
+.mini-field div {
+  display: flex;
+  justify-content: space-between;
+  min-height: 38px;
+  border: 1px solid var(--outline);
+  border-radius: 6px;
+  background: var(--surface-highest);
+  padding: 9px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.colors {
+  grid-template-columns: 1fr repeat(3, 44px);
+  align-items: center;
+}
+
+input[type="color"] {
+  width: 42px;
+  height: 36px;
+  border: 1px solid var(--outline);
+  border-radius: 6px;
+  background: var(--surface-highest);
+  padding: 3px;
+}
+
+.slider-stack {
+  display: grid;
+  gap: 16px;
+}
+
+.split label {
+  display: flex;
+  justify-content: space-between;
+}
+
+input[type="range"] {
+  accent-color: var(--primary-container);
+}
+
+.toggle-row {
+  display: grid;
+  gap: 10px;
+}
+
+.toggle-row label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  color: var(--on-surface);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.toggle-row input {
+  accent-color: var(--primary-container);
+}
+
+.meter div {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-highest);
+}
+
+.meter i {
+  display: block;
+  width: 74%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--primary-container), var(--primary));
+}
+
+.timeline {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 48px;
+  overflow: hidden;
+  border: 1px solid var(--outline-strong);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.38);
+  padding: 0 10px;
+}
+
+.timeline span {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.timeline span:nth-child(odd) {
+  height: 26px;
+}
+
+.download.hidden {
+  display: none;
+}
+
+.tips {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 17px;
+  font-size: 12px;
+}
+
+.spec {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 1120px) {
+  body {
+    height: auto;
+    overflow: auto;
+  }
+
+  .top-nav,
+  .side-nav,
+  .inspector,
+  .workspace {
+    position: static;
+  }
+
+  .top-nav {
+    height: auto;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px;
+  }
+
+  .top-tools {
+    flex-wrap: wrap;
+  }
+
+  .editor-shell {
+    height: auto;
+    padding-top: 0;
+    display: grid;
+  }
+
+  .side-nav,
+  .inspector {
+    width: auto;
+    padding: 16px;
+  }
+
+  .workspace {
+    min-height: 720px;
+    padding: 24px 16px;
+    order: 1;
+  }
+
+  .side-nav {
+    order: 2;
+  }
+
+  .inspector {
+    order: 3;
+  }
+
+  .canvas-card {
+    height: min(70vh, 620px);
+  }
+}
+
+@media (max-width: 640px) {
+  .project-title,
+  .top-tools,
+  .playback {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .divider,
+  .icon-button {
+    display: none;
+  }
+
+  .canvas-card {
+    width: min(100%, 360px);
+    height: auto;
+  }
+}
+
+const canvas = document.querySelector("#canvas");
+const ctx = canvas.getContext("2d");
+
+const controls = {
+  language: document.querySelector("#languageSelect"),
+  media: document.querySelector("#mediaInput"),
+  prompt: document.querySelector("#promptInput"),
+  generate: document.querySelector("#generateButton"),
+  clearMedia: document.querySelector("#clearMediaButton"),
+  aiStatus: document.querySelector("#aiStatus"),
+  artist: document.querySelector("#artistInput"),
+  track: document.querySelector("#trackInput"),
+  template: document.querySelector("#templateSelect"),
+  duration: document.querySelector("#durationRange"),
+  grain: document.querySelector("#grainRange"),
+  colorA: document.querySelector("#colorA"),
+  colorB: document.querySelector("#colorB"),
+  colorC: document.querySelector("#colorC"),
+  text: document.querySelector("#textToggle"),
+  badge: document.querySelector("#badgeToggle"),
+  play: document.querySelector("#playButton"),
+  export: document.querySelector("#exportButton"),
+  download: document.querySelector("#downloadLink"),
+  durationValue: document.querySelector("#durationValue"),
+  grainValue: document.querySelector("#grainValue"),
+  loopMeter: document.querySelector("#loopMeter"),
+  status: document.querySelector("#statusText"),
+};
+
+const translations = {
+  tr: {
+    tagline: "Spotify icin 9:16 kisa loop hazirla.",
+    languageLabel: "Dil",
+    uploadTitle: "Kapak, fotograf veya video yukle",
+    uploadHint: "JPG, PNG, WebP, MP4 ya da WebM",
+    promptLabel: "AI prompt",
+    promptPlaceholder: "gece arabasi, neon yesil, hizli ve karanlik",
+    generateButton: "AI canvas uret",
+    clearMediaButton: "Medya olmadan",
+    aiStatusReady: "AI uretici aktif",
+    aiStatusGenerating: "Yeni canvas uretiliyor...",
+    artistLabel: "Sanatci",
+    trackLabel: "Parca",
+    motionLabel: "Hareket",
+    motionDrift: "Yavas Kayma",
+    motionPulse: "Nabiz",
+    motionZoom: "Sinema Zoom",
+    motionWave: "Dalga",
+    motionOrbit: "Orbit",
+    motionParallax: "Paralaks",
+    motionGlitch: "Glitch",
+    motionTunnel: "Tunel",
+    motionVinyl: "Plak Donusu",
+    motionStrobe: "Strobe",
+    durationLabel: "Sure",
+    grainLabel: "Doku",
+    colorsLabel: "Renkler",
+    showText: "Yazilari goster",
+    showBadge: "Mini etiket",
+    pauseButton: "Duraklat",
+    playButton: "Oynat",
+    previewStatus: "Canli onizleme",
+    pausedStatus: "Duraklatildi",
+    exportTitle: "Disa aktar",
+    specText: "720 x 1280 px, 9:16, 3-8 saniye. Tarayici WebM video uretir.",
+    exportButton: "Video olustur",
+    busyExport: "Olusturuluyor...",
+    downloadButton: "Videoyu indir",
+    loopLabel: "Loop uyumu",
+    tipsTitle: "Hizli kontrol",
+    tipOne: "Metni az tut; Canvas sessiz oynar.",
+    tipTwo: "Ilk ve son kare benzer olursa loop daha temiz akar.",
+    tipThree: "Spotify yukleme ekraninda gerekirse MP4'e donustur.",
+    imageLoaded: "Gorsel yuklendi",
+    videoLoaded: "Video yuklendi",
+    aiReady: "AI canvas hazir",
+    mediaCleared: "Medya olmadan uretim",
+    recording: "Kayit aliniyor",
+    videoReady: "Video hazir",
+    seconds: "sn",
+  },
+  en: {
+    tagline: "Make a short 9:16 loop for Spotify.",
+    languageLabel: "Language",
+    uploadTitle: "Upload cover, photo or video",
+    uploadHint: "JPG, PNG, WebP, MP4 or WebM",
+    promptLabel: "AI prompt",
+    promptPlaceholder: "night car, neon green, fast and dark",
+    generateButton: "Generate AI canvas",
+    clearMediaButton: "No media",
+    aiStatusReady: "AI generator active",
+    aiStatusGenerating: "Generating new canvas...",
+    artistLabel: "Artist",
+    trackLabel: "Track",
+    motionLabel: "Motion",
+    motionDrift: "Slow Drift",
+    motionPulse: "Pulse",
+    motionZoom: "Cinematic Zoom",
+    motionWave: "Wave",
+    motionOrbit: "Orbit",
+    motionParallax: "Parallax",
+    motionGlitch: "Glitch",
+    motionTunnel: "Tunnel",
+    motionVinyl: "Vinyl Spin",
+    motionStrobe: "Strobe",
+    durationLabel: "Duration",
+    grainLabel: "Texture",
+    colorsLabel: "Colors",
+    showText: "Show text",
+    showBadge: "Mini badge",
+    pauseButton: "Pause",
+    playButton: "Play",
+    previewStatus: "Live preview",
+    pausedStatus: "Paused",
+    exportTitle: "Export",
+    specText: "720 x 1280 px, 9:16, 3-8 seconds. Browser exports WebM video.",
+    exportButton: "Create video",
+    busyExport: "Creating...",
+    downloadButton: "Download video",
+    loopLabel: "Loop fit",
+    tipsTitle: "Quick check",
+    tipOne: "Keep text minimal; Canvas plays silently.",
+    tipTwo: "Similar first and last frames make a cleaner loop.",
+    tipThree: "Convert to MP4 if Spotify upload asks for it.",
+    imageLoaded: "Image loaded",
+    videoLoaded: "Video loaded",
+    aiReady: "AI canvas ready",
+    mediaCleared: "Generating without media",
+    recording: "Recording",
+    videoReady: "Video ready",
+    seconds: "sec",
+  },
+};
+
+const promptPalettes = [
+  { keys: ["neon", "club", "dance", "gece", "night"], colors: ["#00f5d4", "#ff2e88", "#090b1f"], energy: 0.92 },
+  { keys: ["sad", "blue", "rain", "melankoli", "yagmur"], colors: ["#76a9ff", "#2b3a67", "#080b12"], energy: 0.42 },
+  { keys: ["sun", "summer", "beach", "yaz", "gunes"], colors: ["#ffd166", "#ef476f", "#073b4c"], energy: 0.68 },
+  { keys: ["dark", "trap", "karanlik", "smoke"], colors: ["#8a5cf6", "#14f195", "#09090b"], energy: 0.78 },
+  { keys: ["love", "romantic", "ask", "kalp"], colors: ["#ff5d8f", "#ffc2d1", "#2b0f1f"], energy: 0.55 },
+  { keys: ["rock", "fire", "ates", "guitar"], colors: ["#ff4d00", "#ffd000", "#15100c"], energy: 0.84 },
+  { keys: ["space", "dream", "uzay", "ruya"], colors: ["#7b2ff7", "#22d3ee", "#07011a"], energy: 0.62 },
+];
+
+const state = {
+  playing: true,
+  startedAt: performance.now(),
+  mediaEl: null,
+  mediaKind: null,
+  objectUrl: null,
+  generated: {
+    active: true,
+    seed: 9217,
+    prompt: "",
+    mood: "default",
+    energy: 0.64,
+    shapes: [],
+  },
+};
+
+function t(key) {
+  return translations[controls.language.value][key] || translations.tr[key] || key;
+}
+
+function hashText(text) {
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i += 1) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function randomFromSeed(seed) {
+  let value = seed >>> 0;
+  return () => {
+    value += 0x6d2b79f5;
+    let next = value;
+    next = Math.imul(next ^ (next >>> 15), next | 1);
+    next ^= next + Math.imul(next ^ (next >>> 7), next | 61);
+    return ((next ^ (next >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function pickPromptProfile(prompt) {
+  const clean = prompt.toLowerCase();
+  return promptPalettes.find((profile) => profile.keys.some((key) => clean.includes(key))) || {
+    colors: [controls.colorA.value, controls.colorB.value, controls.colorC.value],
+    energy: 0.64,
+  };
+}
+
+function buildGeneratedScene(prompt) {
+  const profile = pickPromptProfile(prompt);
+  const seed = hashText(`${prompt || controls.track.value || "canvas"}-${Date.now()}-${Math.random()}`);
+  const rand = randomFromSeed(seed);
+  const shapes = Array.from({ length: 26 }, (_, index) => ({
+    x: rand() * canvas.width,
+    y: rand() * canvas.height,
+    radius: 28 + rand() * 170,
+    speed: 0.18 + rand() * 0.95,
+    phase: rand() * Math.PI * 2,
+    alpha: 0.05 + rand() * 0.2,
+    sides: 3 + Math.floor(rand() * 5),
+    spin: rand() > 0.48 ? 1 : -1,
+    index,
+  }));
+
+  state.generated = {
+    active: true,
+    seed,
+    prompt,
+    mood: prompt || "generated",
+    energy: profile.energy,
+    shapes,
+  };
+
+  [controls.colorA.value, controls.colorB.value, controls.colorC.value] = profile.colors;
+  state.startedAt = performance.now();
+}
+
+function applyLanguage() {
+  document.documentElement.lang = controls.language.value;
+  document.querySelectorAll("[data-i18n]").forEach((element) => {
+    element.textContent = t(element.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
+    element.placeholder = t(element.dataset.i18nPlaceholder);
+  });
+  controls.play.textContent = state.playing ? t("pauseButton") : t("playButton");
+  controls.export.textContent = t("exportButton");
+  controls.aiStatus.textContent = t("aiStatusReady");
+  updateReadouts();
+  controls.status.textContent = state.playing ? t("previewStatus") : t("pausedStatus");
+}
+
+function fitCover(sourceWidth, sourceHeight, targetWidth, targetHeight, scale = 1, panX = 0, panY = 0) {
+  const baseScale = Math.max(targetWidth / sourceWidth, targetHeight / sourceHeight) * scale;
+  const width = sourceWidth * baseScale;
+  const height = sourceHeight * baseScale;
+  return {
+    x: (targetWidth - width) / 2 + panX,
+    y: (targetHeight - height) / 2 + panY,
+    width,
+    height,
+  };
+}
+
+function drawWrappedText(text, x, y, maxWidth, lineHeight, maxLines) {
+  const words = text.split(" ").filter(Boolean);
+  const lines = [];
+  let line = "";
+
+  for (const word of words) {
+    const test = line ? `${line} ${word}` : word;
+    if (ctx.measureText(test).width <= maxWidth || !line) {
+      line = test;
+    } else {
+      lines.push(line);
+      line = word;
+    }
+  }
+
+  if (line) lines.push(line);
+  lines.slice(0, maxLines).forEach((item, index) => ctx.fillText(item, x, y + index * lineHeight));
+}
+
+function drawPolygon(x, y, radius, sides, rotation) {
+  ctx.beginPath();
+  for (let i = 0; i < sides; i += 1) {
+    const angle = rotation + (i / sides) * Math.PI * 2;
+    const px = x + Math.cos(angle) * radius;
+    const py = y + Math.sin(angle) * radius;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+}
+
+function drawGeneratedArt(tValue, colors, template) {
+  const motion = Math.sin(tValue * Math.PI * 2);
+  const energy = state.generated.energy;
+  const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+  gradient.addColorStop(0, colors.a);
+  gradient.addColorStop(0.45 + motion * 0.08, colors.b);
+  gradient.addColorStop(1, colors.c);
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  if (template === "tunnel") {
+    for (let i = 0; i < 18; i += 1) {
+      const depth = (i + tValue * 18) % 18;
+      const size = 70 + depth * 42;
+      ctx.strokeStyle = `rgba(255, 255, 255, ${0.24 - depth * 0.01})`;
+      ctx.lineWidth = 5;
+      ctx.strokeRect(360 - size / 2, 640 - size * 0.9, size, size * 1.8);
+    }
+  }
+
+  state.generated.shapes.forEach((shape) => {
+    const orbit = tValue * Math.PI * 2 * shape.speed * (0.5 + energy) + shape.phase;
+    let x = shape.x + Math.cos(orbit) * 70 * energy;
+    let y = shape.y + Math.sin(orbit * 0.78) * 120 * energy;
+    let radius = shape.radius * (0.78 + Math.sin(orbit) * 0.1);
+
+    if (template === "parallax") {
+      x += Math.sin(tValue * Math.PI * 2 + shape.index) * shape.radius * 0.55;
+    }
+    if (template === "orbit") {
+      x = 360 + Math.cos(orbit + shape.index) * (90 + shape.index * 11);
+      y = 640 + Math.sin(orbit + shape.index) * (150 + shape.index * 14);
+    }
+    if (template === "vinyl") {
+      const ring = 25 + shape.index * 12;
+      x = 360 + Math.cos(orbit) * ring;
+      y = 640 + Math.sin(orbit) * ring;
+      radius *= 0.35;
+    }
+    if (template === "pulse") radius *= 0.82 + Math.sin(tValue * Math.PI * 4) * 0.22;
+
+    ctx.save();
+    ctx.globalCompositeOperation = shape.index % 3 === 0 ? "screen" : "source-over";
+    ctx.fillStyle = shape.index % 2 === 0 ? `rgba(255,255,255,${shape.alpha})` : `${colors.b}55`;
+    ctx.strokeStyle = `${colors.a}88`;
+    ctx.lineWidth = 2;
+    ctx.translate(x, y);
+    ctx.rotate(orbit * shape.spin);
+    drawPolygon(0, 0, radius, shape.sides, 0);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  if (template === "vinyl") {
+    ctx.beginPath();
+    ctx.fillStyle = "rgba(0, 0, 0, 0.46)";
+    ctx.arc(360, 640, 225, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
+    for (let i = 0; i < 7; i += 1) {
+      ctx.moveTo(360 + 40 * i, 640);
+      ctx.arc(360, 640, 46 + i * 27, 0, Math.PI * 2);
+    }
+    ctx.stroke();
+  }
+
+  if (template === "glitch" || template === "strobe") {
+    const flashes = template === "strobe" ? 9 : 4;
+    for (let i = 0; i < flashes; i += 1) {
+      const y = (Math.sin(tValue * Math.PI * 2 * (i + 2)) * 0.5 + 0.5) * canvas.height;
+      ctx.fillStyle = i % 2 === 0 ? `${colors.a}44` : `${colors.b}38`;
+      ctx.fillRect(0, y, canvas.width, 9 + energy * 18);
+    }
+  }
+}
+
+function drawMedia(tValue, template) {
+  if (!state.mediaEl) return false;
+
+  const el = state.mediaEl;
+  const sourceWidth = state.mediaKind === "video" ? el.videoWidth : el.naturalWidth;
+  const sourceHeight = state.mediaKind === "video" ? el.videoHeight : el.naturalHeight;
+  if (!sourceWidth || !sourceHeight) return false;
+
+  let scale = 1.05;
+  let panX = 0;
+  let panY = 0;
+  let rotation = 0;
+
+  if (template === "zoom") scale = 1.03 + Math.sin(tValue * Math.PI) * 0.09;
+  if (template === "drift") panX = Math.sin(tValue * Math.PI * 2) * 42;
+  if (template === "wave") panY = Math.sin(tValue * Math.PI * 2) * 34;
+  if (template === "pulse") scale = 1.04 + Math.sin(tValue * Math.PI * 4) * 0.025;
+  if (template === "orbit") {
+    panX = Math.cos(tValue * Math.PI * 2) * 34;
+    panY = Math.sin(tValue * Math.PI * 2) * 42;
+  }
+  if (template === "parallax") {
+    scale = 1.09;
+    panX = Math.sin(tValue * Math.PI * 2) * 58;
+  }
+  if (template === "vinyl") rotation = tValue * Math.PI * 2;
+  if (template === "tunnel") scale = 1.02 + tValue * 0.12;
+  if (template === "strobe") scale = 1.04 + (Math.sin(tValue * Math.PI * 18) > 0 ? 0.03 : 0);
+
+  const box = fitCover(sourceWidth, sourceHeight, canvas.width, canvas.height, scale, panX, panY);
+
+  ctx.save();
+  if (rotation) {
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate(rotation);
+    ctx.drawImage(el, box.x - canvas.width / 2, box.y - canvas.height / 2, box.width, box.height);
+  } else {
+    ctx.drawImage(el, box.x, box.y, box.width, box.height);
+  }
+  ctx.restore();
+
+  if (template === "glitch") {
+    for (let i = 0; i < 5; i += 1) {
+      const sliceY = Math.floor((Math.sin(tValue * 32 + i) * 0.5 + 0.5) * canvas.height);
+      const offset = Math.sin(tValue * 80 + i) * 18;
+      ctx.drawImage(canvas, 0, sliceY, canvas.width, 18, offset, sliceY, canvas.width, 18);
+    }
+  }
+
+  return true;
+}
+
+function drawOverlays(tValue, colors) {
+  const vignette = ctx.createRadialGradient(360, 560, 120, 360, 640, 760);
+  vignette.addColorStop(0, "rgba(0, 0, 0, 0)");
+  vignette.addColorStop(1, "rgba(0, 0, 0, 0.58)");
+  ctx.fillStyle = vignette;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.globalAlpha = Number(controls.grain.value) / 100;
+  for (let y = 0; y < canvas.height; y += 9) {
+    for (let x = 0; x < canvas.width; x += 9) {
+      const shade = Math.random() > 0.5 ? 255 : 0;
+      ctx.fillStyle = `rgba(${shade}, ${shade}, ${shade}, 0.10)`;
+      ctx.fillRect(x, y, 2, 2);
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  ctx.fillStyle = "rgba(0, 0, 0, 0.34)";
+  ctx.fillRect(0, 980, canvas.width, 300);
+
+  if (controls.badge.checked) {
+    ctx.save();
+    ctx.translate(58, 82);
+    ctx.rotate(-0.03 + Math.sin(tValue * Math.PI * 2) * 0.02);
+    ctx.fillStyle = colors.a;
+    ctx.beginPath();
+    ctx.roundRect(0, 0, 176, 46, 23);
+    ctx.fill();
+    ctx.fillStyle = "#06130b";
+    ctx.font = "800 22px Arial";
+    ctx.fillText("CANVAS", 24, 31);
+    ctx.restore();
+  }
+
+  if (controls.text.checked) {
+    ctx.fillStyle = "#ffffff";
+    ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+    ctx.shadowBlur = 18;
+    ctx.font = "800 56px Arial";
+    drawWrappedText(controls.track.value || "Track Title", 54, 1060, 612, 62, 2);
+    ctx.font = "600 30px Arial";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+    drawWrappedText(controls.artist.value || "Artist Name", 56, 1190, 600, 36, 1);
+    ctx.shadowBlur = 0;
+  }
+}
+
+function render(now) {
+  if (state.playing) {
+    const duration = Number(controls.duration.value) * 1000;
+    const tValue = ((now - state.startedAt) % duration) / duration;
+    const colors = {
+      a: controls.colorA.value,
+      b: controls.colorB.value,
+      c: controls.colorC.value,
+    };
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const hasMedia = drawMedia(tValue, controls.template.value);
+    if (!hasMedia) drawGeneratedArt(tValue, colors, controls.template.value);
+    drawOverlays(tValue, colors);
+  }
+
+  requestAnimationFrame(render);
+}
+
+function updateReadouts() {
+  const duration = Number(controls.duration.value);
+  const grain = Number(controls.grain.value);
+  controls.durationValue.textContent = `${duration} ${t("seconds")}`;
+  controls.grainValue.textContent = `${grain}%`;
+
+  const score = Math.max(35, Math.min(98, 100 - Math.abs(duration - 6) * 9 - grain * 0.35));
+  controls.loopMeter.style.width = `${score}%`;
+}
+
+function clearMedia() {
+  if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
+  state.objectUrl = null;
+  state.mediaEl = null;
+  state.mediaKind = null;
+  controls.media.value = "";
+  state.generated.active = true;
+}
+
+function loadMedia(file) {
+  clearMedia();
+  state.objectUrl = URL.createObjectURL(file);
+  state.generated.active = false;
+
+  if (file.type.startsWith("video/")) {
+    const video = document.createElement("video");
+    video.src = state.objectUrl;
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.addEventListener("loadeddata", () => {
+      video.play();
+      controls.status.textContent = t("videoLoaded");
+    });
+    state.mediaEl = video;
+    state.mediaKind = "video";
+    return;
+  }
+
+  const image = new Image();
+  image.onload = () => {
+    controls.status.textContent = t("imageLoaded");
+  };
+  image.src = state.objectUrl;
+  state.mediaEl = image;
+  state.mediaKind = "image";
+}
+
+async function exportVideo() {
+  controls.export.disabled = true;
+  controls.export.textContent = t("busyExport");
+  controls.status.textContent = t("recording");
+  controls.download.classList.add("hidden");
+
+  const stream = canvas.captureStream(30);
+  const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
+    ? "video/webm;codecs=vp9"
+    : "video/webm";
+  const recorder = new MediaRecorder(stream, { mimeType });
+  const chunks = [];
+  recorder.ondataavailable = (event) => {
+    if (event.data.size) chunks.push(event.data);
+  };
+
+  const duration = Number(controls.duration.value) * 1000;
+  state.startedAt = performance.now();
+  recorder.start();
+
+  await new Promise((resolve) => setTimeout(resolve, duration));
+  recorder.stop();
+  await new Promise((resolve) => {
+    recorder.onstop = resolve;
+  });
+
+  const blob = new Blob(chunks, { type: "video/webm" });
+  const url = URL.createObjectURL(blob);
+  controls.download.href = url;
+  controls.download.classList.remove("hidden");
+  controls.export.disabled = false;
+  controls.export.textContent = t("exportButton");
+  controls.status.textContent = t("videoReady");
+}
+
+controls.language.addEventListener("change", applyLanguage);
+
+controls.media.addEventListener("change", (event) => {
+  const [file] = event.target.files;
+  if (file) loadMedia(file);
+});
+
+controls.generate.addEventListener("click", () => {
+  clearMedia();
+  controls.generate.disabled = true;
+  controls.aiStatus.textContent = t("aiStatusGenerating");
+  buildGeneratedScene(controls.prompt.value.trim());
+  controls.status.textContent = t("aiReady");
+  setTimeout(() => {
+    controls.generate.disabled = false;
+    controls.aiStatus.textContent = t("aiStatusReady");
+  }, 350);
+});
+
+controls.clearMedia.addEventListener("click", () => {
+  clearMedia();
+  buildGeneratedScene(controls.prompt.value.trim());
+  controls.status.textContent = t("mediaCleared");
+});
+
+for (const key of ["artist", "track", "template", "duration", "grain", "colorA", "colorB", "colorC", "text", "badge"]) {
+  controls[key].addEventListener("input", updateReadouts);
+  controls[key].addEventListener("change", updateReadouts);
+}
+
+controls.prompt.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+    controls.generate.click();
+  }
+});
+
+controls.play.addEventListener("click", () => {
+  state.playing = !state.playing;
+  controls.play.textContent = state.playing ? t("pauseButton") : t("playButton");
+  controls.status.textContent = state.playing ? t("previewStatus") : t("pausedStatus");
+  if (state.playing) state.startedAt = performance.now();
+});
+
+controls.export.addEventListener("click", exportVideo);
+
+buildGeneratedScene("neon night canvas");
+applyLanguage();
+requestAnimationFrame(render);
